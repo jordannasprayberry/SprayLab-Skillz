@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bee Lab Skills</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --amber: #BA7517; --amber-light: #FAEEDA; --amber-dark: #412402; --amber-mid: #633806;
+    --green-light: #EAF3DE; --green-dark: #27500A; --green-mid: #97C459;
+    --gray-100: #F1EFE8; --gray-200: #D3D1C7; --gray-400: #888780; --gray-800: #444441;
+    --border: #e2e0d8; --border-light: #f0ede5;
+    --text: #1a1a18; --text-muted: #666663; --text-hint: #999996;
+    --surface: #fff; --surface-alt: #f9f7f3; --surface-hover: #f3f0ea;
+    --radius: 10px; --radius-sm: 6px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; background: var(--surface-alt); color: var(--text); min-height: 100vh; }
+
+  /* ── Layout ── */
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 1.25rem; display: flex; align-items: center; justify-content: space-between; height: 54px; position: sticky; top: 0; z-index: 10; }
+  .logo { font-size: 17px; font-weight: 600; color: var(--amber-dark); letter-spacing: -0.02em; }
+  .logo span { color: var(--amber); }
+  .mode-toggle { display: flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .mode-btn { padding: 5px 14px; font-size: 13px; background: transparent; border: none; cursor: pointer; color: var(--text-muted); transition: background 0.12s, color 0.12s; }
+  .mode-btn.active { background: var(--amber-light); color: var(--amber-dark); font-weight: 600; }
+  .page { max-width: 700px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+  /* ── Setup banner ── */
+  .setup-banner { background: #FFF8ED; border: 1px solid #F5C785; border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+  .setup-banner h3 { font-size: 14px; font-weight: 600; color: var(--amber-mid); margin-bottom: 6px; }
+  .setup-banner p { font-size: 13px; color: var(--gray-800); line-height: 1.6; }
+  .setup-banner code { background: #fff; border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; font-size: 12px; font-family: monospace; }
+  .setup-banner input { width: 100%; margin-top: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; }
+  .setup-banner button { margin-top: 8px; padding: 6px 16px; background: var(--amber); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; font-weight: 500; }
+
+  /* ── Login ── */
+  .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; max-width: 360px; margin: 2rem auto; }
+  .login-card h2 { font-size: 16px; font-weight: 600; margin-bottom: 1.25rem; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .field input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; background: var(--surface); color: var(--text); transition: border 0.12s; }
+  .field input:focus { outline: none; border-color: var(--amber); }
+  .btn-primary { width: 100%; padding: 9px; background: var(--amber); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.12s; }
+  .btn-primary:hover { background: #9a6114; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── Student skill view ── */
+  .student-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .student-name-display { font-size: 16px; font-weight: 600; flex: 1; }
+  .progress-wrap { display: flex; align-items: center; gap: 8px; }
+  .prog-bar { width: 120px; height: 7px; background: var(--gray-200); border-radius: 10px; overflow: hidden; }
+  .prog-fill { height: 7px; background: var(--amber); border-radius: 10px; transition: width 0.35s; }
+  .prog-label { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+  .signout-btn { font-size: 12px; padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; color: var(--text-muted); }
+
+  .category { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+  .cat-header { padding: 10px 14px; background: var(--surface-alt); font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+  .cat-count { font-weight: 400; font-size: 12px; color: var(--text-hint); }
+  .skill-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--border-light); }
+  .skill-name { flex: 1; font-size: 14px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+  .b-ns { background: var(--gray-100); color: var(--gray-400); }
+  .b-sc { background: var(--amber-light); color: var(--amber-mid); }
+  .b-ok { background: var(--green-light); color: var(--green-dark); }
+  .cert-btn { font-size: 12px; padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; color: var(--text-muted); white-space: nowrap; transition: background 0.1s; }
+  .cert-btn:hover { background: var(--amber-light); color: var(--amber-mid); border-color: var(--amber); }
+  .cert-btn:disabled { opacity: 0.35; cursor: default; }
+
+  /* ── Instructor dashboard ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .stat-val { font-size: 24px; font-weight: 600; color: var(--text); }
+  .inst-controls { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .inst-controls input, .inst-controls select { font-size: 13px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  .inst-controls input { flex: 1; min-width: 140px; }
+  .refresh-btn { font-size: 12px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; color: var(--text-muted); }
+
+  .student-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .sc-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; }
+  .sc-head:hover { background: var(--surface-hover); }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--amber-light); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--amber-mid); flex-shrink: 0; }
+  .sc-info { flex: 1; }
+  .sc-name { font-size: 14px; font-weight: 600; }
+  .sc-meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .mini-bar { width: 70px; height: 5px; background: var(--gray-200); border-radius: 10px; overflow: hidden; display: inline-block; vertical-align: middle; }
+  .mini-fill { height: 5px; background: var(--amber); border-radius: 10px; }
+  .pending-tag { font-size: 11px; padding: 2px 8px; background: var(--amber-light); color: var(--amber-mid); border-radius: 20px; font-weight: 600; }
+  .arch-btn { font-size: 11px; padding: 3px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; color: var(--text-hint); }
+  .sc-body { display: none; border-top: 1px solid var(--border-light); }
+  .sc-body.open { display: block; }
+  .sc-section-label { font-size: 11px; color: var(--text-hint); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 14px 4px; }
+  .inst-skill-row { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--border-light); }
+  .inst-skill-row:first-child { border-top: none; }
+  .inst-skill-name { flex: 1; font-size: 13px; }
+  .confirm-btn { font-size: 12px; padding: 3px 10px; background: var(--green-light); color: var(--green-dark); border: 1px solid var(--green-mid); border-radius: var(--radius-sm); cursor: pointer; font-weight: 500; }
+  .confirm-btn:hover { background: #c0dd97; }
+  .undo-btn { font-size: 12px; padding: 3px 8px; background: transparent; color: var(--text-hint); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
+  .section-divider { font-size: 11px; color: var(--text-hint); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin: 1rem 0 8px; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--amber); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-overlay { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 14px; }
+  .error-msg { background: #fff0f0; border: 1px solid #f5c5c5; border-radius: var(--radius-sm); padding: 8px 12px; font-size: 13px; color: #a32d2d; margin-bottom: 10px; }
+  /* ── Skill editor ── */
+  .editor-toggle { font-size: 13px; padding: 6px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; color: var(--text-muted); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 6px; }
+  .editor-toggle:hover { background: var(--surface-hover); }
+  .editor-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 1.5rem; overflow: hidden; }
+  .editor-panel-head { padding: 12px 16px; background: var(--amber-light); display: flex; align-items: center; justify-content: space-between; }
+  .editor-panel-head h3 { font-size: 14px; font-weight: 600; color: var(--amber-dark); }
+  .editor-panel-head p { font-size: 12px; color: var(--amber-mid); margin-top: 2px; }
+  .editor-body { padding: 0 0 12px; }
+  .editor-cat { border-top: 1px solid var(--border-light); }
+  .editor-cat-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 6px; }
+  .editor-cat-name { flex: 1; font-size: 13px; font-weight: 600; color: var(--text); border: none; background: transparent; padding: 3px 6px; border-radius: var(--radius-sm); }
+  .editor-cat-name:focus { outline: none; background: var(--surface-alt); border: 1px solid var(--amber); }
+  .icon-btn { width: 28px; height: 28px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; color: var(--text-hint); font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .icon-btn.danger:hover { background: #fff0f0; color: #a32d2d; border-color: #f5c5c5; }
+  .editor-skill-row { display: flex; align-items: center; gap: 6px; padding: 4px 14px 4px 28px; }
+  .drag-handle { color: var(--text-hint); font-size: 12px; cursor: grab; padding: 0 2px; user-select: none; }
+  .editor-skill-input { flex: 1; font-size: 13px; padding: 5px 8px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--text); }
+  .editor-skill-input:focus { outline: none; background: var(--surface-alt); border-color: var(--amber); }
+  .editor-skill-input:hover { background: var(--surface-alt); }
+  .add-skill-row { display: flex; align-items: center; gap: 6px; padding: 6px 14px 4px 28px; }
+  .add-skill-input { flex: 1; font-size: 13px; padding: 5px 8px; border: 1px dashed var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); }
+  .add-skill-input:focus { outline: none; border-color: var(--amber); border-style: solid; color: var(--text); background: var(--surface-alt); }
+  .add-cat-row { padding: 10px 14px 4px; border-top: 1px solid var(--border-light); }
+  .add-cat-btn { font-size: 13px; padding: 6px 12px; border: 1px dashed var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; color: var(--text-muted); width: 100%; text-align: left; }
+  .add-cat-btn:hover { background: var(--amber-light); color: var(--amber-mid); border-color: var(--amber); border-style: solid; }
+  .save-skills-btn { margin: 12px 14px 4px; padding: 8px 20px; background: var(--amber); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .save-skills-btn:hover { background: #9a6114; }
+  .save-skills-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .save-status { font-size: 12px; color: var(--text-muted); margin-left: 10px; vertical-align: middle; }
+  @media print {
+    .topbar, .mode-toggle, .signout-btn, .cert-btn, .confirm-btn, .undo-btn, .arch-btn, .refresh-btn, .setup-banner, .editor-toggle, .editor-panel { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Bee Lab <span>Skills</span></div>
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btn-student" onclick="switchMode('student')">Student</button>
+    <button class="mode-btn" id="btn-instructor" onclick="switchMode('instructor')">Instructor</button>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ═══════════════ STUDENT VIEW ═══════════════ -->
+  <div id="view-student">
+    <div id="setup-student" class="setup-banner" style="display:none">
+      <h3>One-time setup required</h3>
+      <p>Paste your Google Apps Script Web App URL below. This connects the tracker to your Google Sheet so data syncs across all devices.</p>
+      <input type="url" id="script-url-input" placeholder="https://script.google.com/macros/s/YOUR_ID/exec" />
+      <button onclick="saveScriptUrl()">Save &amp; connect</button>
+      <p style="margin-top:8px;font-size:12px;color:var(--text-hint)">See the included <code>SETUP.md</code> for step-by-step instructions.</p>
+    </div>
+
+    <div id="student-login">
+      <div class="login-card">
+        <h2>Sign in to your skill tracker</h2>
+        <div class="field"><label>Name</label><input type="text" id="s-name" placeholder="Your full name" autocomplete="name" /></div>
+        <div class="field"><label>Student ID</label><input type="text" id="s-id" placeholder="e.g. 12345" autocomplete="off" /></div>
+        <div id="login-error" class="error-msg" style="display:none"></div>
+        <button class="btn-primary" id="login-btn" onclick="studentLogin()">Continue</button>
+      </div>
+    </div>
+
+    <div id="skill-screen" style="display:none">
+      <div class="student-header">
+        <div class="student-name-display" id="disp-name"></div>
+        <div class="progress-wrap">
+          <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+          <div class="prog-label" id="prog-label">0 / 26</div>
+        </div>
+        <button class="signout-btn" onclick="studentLogout()">Sign out</button>
+      </div>
+      <div id="skill-list"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ INSTRUCTOR VIEW ═══════════════ -->
+  <div id="view-instructor" style="display:none">
+    <div id="inst-login">
+      <div class="login-card">
+        <h2>Instructor access</h2>
+        <div class="field"><label>Passcode</label><input type="password" id="inst-pass" placeholder="Enter passcode" onkeydown="if(event.key==='Enter')instructorLogin()" /></div>
+        <div id="inst-login-error" class="error-msg" style="display:none"></div>
+        <button class="btn-primary" onclick="instructorLogin()">Sign in</button>
+        <p style="font-size:12px;color:var(--text-hint);margin-top:10px">Default passcode: <strong>beelabinstructor</strong><br>Change it in the script settings.</p>
+      </div>
+    </div>
+
+    <div id="inst-dashboard" style="display:none">
+
+      <!-- Skill editor -->
+      <button class="editor-toggle" onclick="toggleEditor()">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-9 9H2v-3L11 2z"/></svg>
+        <span id="editor-toggle-label">Edit skill list</span>
+      </button>
+      <div id="editor-panel" class="editor-panel" style="display:none">
+        <div class="editor-panel-head">
+          <div>
+            <h3>Skill list editor</h3>
+            <p>Add, rename, reorder, or remove categories and skills. Changes apply to all students immediately.</p>
+          </div>
+        </div>
+        <div class="editor-body" id="editor-body"></div>
+        <div style="padding:4px 14px 8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+          <button class="save-skills-btn" id="save-skills-btn" onclick="saveSkills()">Save changes</button>
+          <span class="save-status" id="save-status"></span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Active students</div><div class="stat-val" id="stat-active">—</div></div>
+        <div class="stat-card"><div class="stat-label">Pending sign-offs</div><div class="stat-val" id="stat-pending">—</div></div>
+        <div class="stat-card"><div class="stat-label">Skills confirmed</div><div class="stat-val" id="stat-confirmed">—</div></div>
+      </div>
+      <div class="inst-controls">
+        <input type="text" id="search-s" placeholder="Search by name or ID…" oninput="renderDashboard()" />
+        <select id="filter-s" onchange="renderDashboard()">
+          <option value="all">All students</option>
+          <option value="pending">Has pending sign-offs</option>
+          <option value="active">Active only</option>
+          <option value="archived">Archived</option>
+        </select>
+        <button class="refresh-btn" onclick="loadAllStudents()">↻ Refresh</button>
+      </div>
+      <div id="inst-error" class="error-msg" style="display:none"></div>
+      <div id="student-list"></div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ── Config ──────────────────────────────────────────────
+const INSTRUCTOR_PASSCODE = "beelabinstructor";
+const STORAGE_URL_KEY = "beelab_script_url";
+const SKILLS_CACHE_KEY = "beelab_skills_cache";
+
+const DEFAULT_SKILLS = [
+  { cat: "Safety & lab culture", skills: ["Chemical handling and safety","Power tool usage","Good glove hygiene (no touching face with gloves)","Wash hands when leaving lab","Admit and document mistakes"] },
+  { cat: "Bee handling", skills: ["Catch a bee","Bee-dazzling (marking bees)","Observe behavior","Colony set up","Pollen feeding"] },
+  { cat: "Solutions & reagents", skills: ["30% sucrose solution","50% sucrose solution","Odor dilutions","Aliquots"] },
+  { cat: "FMPER experiments", skills: ["Make PER strips","FMPER experiment set up","Standard FMPER","Discrimination FMPER","FMPER data curation"] },
+  { cat: "Data & analysis", skills: ["Basic R: load data file","Basic R: Fisher exact test","Basic R: binomial probability test","Data representation","Spreadsheet skills","3-D design"] },
+  { cat: "Scientific communication", skills: ["Read journal article","Annotate journal article","Maintain lab annotated bibliography","Articulate understanding of experimental design"] }
+];
+
+let SKILLS = JSON.parse(localStorage.getItem(SKILLS_CACHE_KEY) || "null") || JSON.parse(JSON.stringify(DEFAULT_SKILLS));
+let TOTAL = SKILLS.reduce((a,c) => a + c.skills.length, 0);
+
+// ── State ────────────────────────────────────────────────
+let scriptUrl = localStorage.getItem(STORAGE_URL_KEY) || "https://script.google.com/macros/s/AKfycbwF1X46TtB3Sd9d0JgWch1roLe2jN7LtcIpx8oAxIaoT32BA3aqkDFqwxRSM62sW6E0/exec";
+let currentStudent = null; // { key, name, sid, skills:{} }
+let allStudents = [];
+let instructorAuthed = false;
+
+// ── API calls ────────────────────────────────────────────
+async function api(action, body={}) {
+  if (!scriptUrl) throw new Error("No script URL configured.");
+  const res = await fetch(scriptUrl, {
+    method: "POST",
+    body: JSON.stringify({ action, ...body }),
+    headers: { "Content-Type": "text/plain" } // avoid CORS preflight
+  });
+  if (!res.ok) throw new Error("Network error " + res.status);
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+// ── Setup ────────────────────────────────────────────────
+function saveScriptUrl() {
+  const val = document.getElementById("script-url-input").value.trim();
+  if (!val.startsWith("https://script.google.com")) {
+    alert("Please paste a valid Apps Script URL."); return;
+  }
+  scriptUrl = val;
+  localStorage.setItem(STORAGE_URL_KEY, val);
+  document.getElementById("setup-student").style.display = "none";
+}
+
+// ── Mode switch ──────────────────────────────────────────
+function switchMode(mode) {
+  document.getElementById("view-student").style.display = mode === "student" ? "block" : "none";
+  document.getElementById("view-instructor").style.display = mode === "instructor" ? "block" : "none";
+  document.getElementById("btn-student").classList.toggle("active", mode === "student");
+  document.getElementById("btn-instructor").classList.toggle("active", mode === "instructor");
+  // setup banner hidden — URL is hardcoded
+  if (mode === "instructor" && instructorAuthed) loadAllStudents();
+}
+
+// ── Student login ────────────────────────────────────────
+async function studentLogin() {
+  const name = document.getElementById("s-name").value.trim();
+  const sid  = document.getElementById("s-id").value.trim();
+  if (!name || !sid) { showErr("login-error", "Please enter your name and ID."); return; }
+  if (!scriptUrl) { showErr("login-error", "App not connected yet. Ask your instructor for setup."); return; }
+
+  const btn = document.getElementById("login-btn");
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  hideErr("login-error");
+
+  try {
+    const key = sid + "_" + name.replace(/\s+/g, "_");
+    await api("upsertStudent", { key, name, sid });
+    const data = await api("getStudent", { key });
+    currentStudent = { key, name, sid, skills: data.skills || {} };
+    document.getElementById("student-login").style.display = "none";
+    document.getElementById("skill-screen").style.display  = "block";
+    document.getElementById("disp-name").textContent = name;
+    renderStudentSkills();
+  } catch(e) {
+    showErr("login-error", "Could not connect. " + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "Continue";
+  }
+}
+
+function studentLogout() {
+  currentStudent = null;
+  document.getElementById("student-login").style.display = "block";
+  document.getElementById("skill-screen").style.display  = "none";
+}
+
+// ── Student skill rendering ──────────────────────────────
+function renderStudentSkills() {
+  const container = document.getElementById("skill-list");
+  container.innerHTML = "";
+  let confirmed = 0;
+
+  SKILLS.forEach(cat => {
+    let catConf = 0;
+    const rows = cat.skills.map(skill => {
+      const s = (currentStudent.skills[skill] || {}).status || "not-started";
+      if (s === "confirmed") catConf++;
+      const badge = s === "not-started"
+        ? '<span class="badge b-ns">Not started</span>'
+        : s === "self-cert"
+        ? '<span class="badge b-sc">Awaiting sign-off</span>'
+        : '<span class="badge b-ok">Confirmed</span>';
+      const btn = s === "not-started"
+        ? `<button class="cert-btn" onclick="selfCert(${JSON.stringify(skill)})">Mark ready</button>` : "";
+      return `<div class="skill-row"><span class="skill-name">${skill}</span>${badge}${btn}</div>`;
+    }).join("");
+    confirmed += catConf;
+
+    const div = document.createElement("div");
+    div.className = "category";
+    div.innerHTML = `
+      <div class="cat-header" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+        <span>${cat.cat}</span><span class="cat-count">${catConf}/${cat.skills.length} confirmed</span>
+      </div><div>${rows}</div>`;
+    container.appendChild(div);
+  });
+
+  const pct = Math.round((confirmed / TOTAL) * 100);
+  document.getElementById("prog-fill").style.width = pct + "%";
+  document.getElementById("prog-label").textContent = confirmed + " / " + TOTAL + " confirmed";
+}
+
+async function selfCert(skill) {
+  try {
+    await api("setSkill", { key: currentStudent.key, name: currentStudent.name, sid: currentStudent.sid, skill, status: "self-cert" });
+    if (!currentStudent.skills[skill]) currentStudent.skills[skill] = {};
+    currentStudent.skills[skill].status = "self-cert";
+    renderStudentSkills();
+  } catch(e) { alert("Could not save: " + e.message); }
+}
+
+// ── Instructor ────────────────────────────────────────────
+function instructorLogin() {
+  const p = document.getElementById("inst-pass").value;
+  if (p !== INSTRUCTOR_PASSCODE) { showErr("inst-login-error", "Incorrect passcode."); return; }
+  instructorAuthed = true;
+  document.getElementById("inst-login").style.display = "none";
+  document.getElementById("inst-dashboard").style.display = "block";
+  loadSkillsFromSheet();
+  loadAllStudents();
+}
+
+async function loadAllStudents() {
+  hideErr("inst-error");
+  const list = document.getElementById("student-list");
+  list.innerHTML = '<div class="loading-overlay"><span class="spinner"></span> Loading students…</div>';
+  try {
+    const data = await api("getAllStudents");
+    allStudents = data.students || [];
+    renderDashboard();
+  } catch(e) {
+    showErr("inst-error", "Could not load: " + e.message);
+    list.innerHTML = "";
+  }
+}
+
+function renderDashboard() {
+  const search = (document.getElementById("search-s").value || "").toLowerCase();
+  const filter = document.getElementById("filter-s").value;
+
+  let totalPending = 0, totalConfirmed = 0, totalActive = 0;
+  allStudents.forEach(s => {
+    if (!s.archived) totalActive++;
+    Object.values(s.skills || {}).forEach(sk => {
+      if (sk.status === "self-cert")  totalPending++;
+      if (sk.status === "confirmed")  totalConfirmed++;
+    });
+  });
+  document.getElementById("stat-active").textContent    = totalActive;
+  document.getElementById("stat-pending").textContent   = totalPending;
+  document.getElementById("stat-confirmed").textContent = totalConfirmed;
+
+  let list = allStudents.filter(s => {
+    if (search && !s.name.toLowerCase().includes(search) && !String(s.sid).includes(search)) return false;
+    if (filter === "pending") return Object.values(s.skills||{}).some(sk=>sk.status==="self-cert");
+    if (filter === "active")  return !s.archived;
+    if (filter === "archived") return s.archived;
+    return true;
+  });
+
+  const active   = list.filter(s => !s.archived);
+  const archived = list.filter(s =>  s.archived);
+  const el = document.getElementById("student-list");
+  el.innerHTML = "";
+
+  if (active.length === 0 && archived.length === 0) {
+    el.innerHTML = '<p style="color:var(--text-hint);font-size:14px;padding:1rem 0">No students found.</p>'; return;
+  }
+
+  active.forEach(s => el.appendChild(makeStudentCard(s)));
+  if (archived.length > 0) {
+    const div = document.createElement("div");
+    div.className = "section-divider"; div.textContent = "Archived";
+    el.appendChild(div);
+    archived.forEach(s => el.appendChild(makeStudentCard(s)));
+  }
+}
+
+function makeStudentCard(s) {
+  const skills   = s.skills || {};
+  const confirmed = Object.values(skills).filter(sk=>sk.status==="confirmed").length;
+  const pending   = Object.entries(skills).filter(([,sk])=>sk.status==="self-cert");
+  const pct = Math.round((confirmed / TOTAL) * 100);
+  const initials = s.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+
+  const card = document.createElement("div");
+  card.className = "student-card";
+
+  const pendingRows = pending.length > 0
+    ? `<div class="sc-section-label">Awaiting sign-off</div>` +
+      pending.map(([skill]) =>
+        `<div class="inst-skill-row">
+          <span class="inst-skill-name">${skill}</span>
+          <button class="confirm-btn" onclick="confirmSkill(${JSON.stringify(s.key)},${JSON.stringify(skill)})">Confirm</button>
+          <button class="undo-btn"    onclick="undoSkill(${JSON.stringify(s.key)},${JSON.stringify(skill)})">Undo</button>
+        </div>`).join("")
+    : "";
+
+  card.innerHTML = `
+    <div class="sc-head" onclick="this.nextElementSibling.classList.toggle('open')">
+      <div class="avatar">${initials}</div>
+      <div class="sc-info">
+        <div class="sc-name">${s.name}${s.archived?'<span style="font-size:11px;color:var(--text-hint);font-weight:400;margin-left:6px">(archived)</span>':''}</div>
+        <div class="sc-meta">
+          <span>#${s.sid}</span>
+          <span class="mini-bar"><span class="mini-fill" style="width:${pct}%"></span></span>
+          <span>${confirmed}/${TOTAL}</span>
+        </div>
+      </div>
+      ${pending.length > 0 ? `<span class="pending-tag">${pending.length} pending</span>` : ""}
+      <button class="arch-btn" onclick="event.stopPropagation();toggleArchive(${JSON.stringify(s.key)})">${s.archived?"Restore":"Archive"}</button>
+    </div>
+    <div class="sc-body ${pending.length>0?'open':''}">${pendingRows}</div>`;
+
+  return card;
+}
+
+async function confirmSkill(key, skill) {
+  const s = allStudents.find(x=>x.key===key);
+  if (!s) return;
+  try {
+    await api("setSkill", { key, name: s.name, sid: s.sid, skill, status: "confirmed" });
+    s.skills[skill] = { status: "confirmed", confirmedAt: new Date().toISOString() };
+    renderDashboard();
+  } catch(e) { alert("Error: " + e.message); }
+}
+
+async function undoSkill(key, skill) {
+  const s = allStudents.find(x=>x.key===key);
+  if (!s) return;
+  try {
+    await api("setSkill", { key, name: s.name, sid: s.sid, skill, status: "not-started" });
+    delete s.skills[skill];
+    renderDashboard();
+  } catch(e) { alert("Error: " + e.message); }
+}
+
+async function toggleArchive(key) {
+  try {
+    const res = await api("toggleArchive", { key });
+    const s = allStudents.find(x=>x.key===key);
+    if (s) s.archived = res.archived;
+    renderDashboard();
+  } catch(e) { alert("Error: " + e.message); }
+}
+
+// ── Skill editor ─────────────────────────────────────────
+let editorOpen = false;
+let editorSkills = []; // working copy while editor is open
+let dragSrcCat = null;
+let dragSrcIdx = null;
+
+function toggleEditor() {
+  editorOpen = !editorOpen;
+  document.getElementById("editor-panel").style.display = editorOpen ? "block" : "none";
+  document.getElementById("editor-toggle-label").textContent = editorOpen ? "Close skill editor" : "Edit skill list";
+  if (editorOpen) {
+    editorSkills = JSON.parse(JSON.stringify(SKILLS));
+    renderEditor();
+  }
+}
+
+function renderEditor() {
+  const body = document.getElementById("editor-body");
+  body.innerHTML = "";
+
+  editorSkills.forEach((cat, ci) => {
+    const catDiv = document.createElement("div");
+    catDiv.className = "editor-cat";
+    catDiv.dataset.ci = ci;
+
+    const skillRows = cat.skills.map((skill, si) => `
+      <div class="editor-skill-row" draggable="true"
+           ondragstart="dragStart(event,${ci},${si})"
+           ondragover="dragOver(event)"
+           ondrop="dragDrop(event,${ci},${si})"
+           ondragend="dragEnd(event)">
+        <span class="drag-handle" title="Drag to reorder">⠿</span>
+        <input class="editor-skill-input" value="${skill.replace(/"/g,'&quot;')}"
+               oninput="editorSkills[${ci}].skills[${si}]=this.value"
+               onkeydown="if(event.key==='Enter'){event.preventDefault();focusAddSkill(${ci})}" />
+        <button class="icon-btn danger" title="Remove skill" onclick="removeSkill(${ci},${si})">✕</button>
+      </div>`).join("");
+
+    catDiv.innerHTML = `
+      <div class="editor-cat-head">
+        <input class="editor-cat-name" value="${cat.cat.replace(/"/g,'&quot;')}"
+               oninput="editorSkills[${ci}].cat=this.value"
+               placeholder="Category name" />
+        <button class="icon-btn" title="Move category up" onclick="moveCat(${ci},-1)">↑</button>
+        <button class="icon-btn" title="Move category down" onclick="moveCat(${ci},1)">↓</button>
+        <button class="icon-btn danger" title="Delete category" onclick="removeCat(${ci})">✕</button>
+      </div>
+      ${skillRows}
+      <div class="add-skill-row">
+        <span style="width:18px"></span>
+        <input class="add-skill-input" id="add-skill-${ci}" placeholder="+ add a skill…"
+               onkeydown="if(event.key==='Enter'){event.preventDefault();addSkill(${ci},this)}" />
+        <button class="icon-btn" title="Add skill" onclick="addSkill(${ci},document.getElementById('add-skill-${ci}'))">+</button>
+      </div>`;
+
+    body.appendChild(catDiv);
+  });
+
+  const addCatRow = document.createElement("div");
+  addCatRow.className = "add-cat-row";
+  addCatRow.innerHTML = `<button class="add-cat-btn" onclick="addCategory()">+ Add new category</button>`;
+  body.appendChild(addCatRow);
+}
+
+function addSkill(ci, inputEl) {
+  const val = inputEl.value.trim();
+  if (!val) return;
+  editorSkills[ci].skills.push(val);
+  inputEl.value = "";
+  renderEditor();
+  // refocus the add input for this category
+  setTimeout(() => { const el = document.getElementById("add-skill-" + ci); if (el) el.focus(); }, 50);
+}
+
+function focusAddSkill(ci) {
+  setTimeout(() => { const el = document.getElementById("add-skill-" + ci); if (el) el.focus(); }, 50);
+}
+
+function removeSkill(ci, si) {
+  if (!confirm("Remove skill \"" + editorSkills[ci].skills[si] + "\"?")) return;
+  editorSkills[ci].skills.splice(si, 1);
+  renderEditor();
+}
+
+function removeCat(ci) {
+  const cat = editorSkills[ci];
+  if (!confirm("Delete the entire category \"" + cat.cat + "\" and all " + cat.skills.length + " skills in it?")) return;
+  editorSkills.splice(ci, 1);
+  renderEditor();
+}
+
+function moveCat(ci, dir) {
+  const ni = ci + dir;
+  if (ni < 0 || ni >= editorSkills.length) return;
+  const tmp = editorSkills[ci];
+  editorSkills[ci] = editorSkills[ni];
+  editorSkills[ni] = tmp;
+  renderEditor();
+}
+
+function addCategory() {
+  editorSkills.push({ cat: "New category", skills: [] });
+  renderEditor();
+  // focus the new category name input
+  setTimeout(() => {
+    const inputs = document.querySelectorAll(".editor-cat-name");
+    if (inputs.length) inputs[inputs.length - 1].select();
+  }, 50);
+}
+
+// Drag-to-reorder skills within a category
+function dragStart(e, ci, si) {
+  dragSrcCat = ci; dragSrcIdx = si;
+  e.dataTransfer.effectAllowed = "move";
+}
+function dragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }
+function dragEnd(e) { dragSrcCat = null; dragSrcIdx = null; }
+function dragDrop(e, ci, si) {
+  e.preventDefault();
+  if (dragSrcCat === null || (dragSrcCat === ci && dragSrcIdx === si)) return;
+  if (dragSrcCat !== ci) return; // cross-category not supported — keep simple
+  const skills = editorSkills[ci].skills;
+  const [moved] = skills.splice(dragSrcIdx, 1);
+  skills.splice(si, 0, moved);
+  renderEditor();
+}
+
+async function saveSkills() {
+  // Read current values directly from DOM inputs before saving
+  const catInputs = document.querySelectorAll(".editor-cat-name");
+  catInputs.forEach((inp, ci) => { if (editorSkills[ci]) editorSkills[ci].cat = inp.value.trim() || editorSkills[ci].cat; });
+  document.querySelectorAll(".editor-skill-input").forEach(inp => {
+    const row = inp.closest(".editor-skill-row");
+    const catDiv = row.closest(".editor-cat");
+    const ci = parseInt(catDiv.dataset.ci);
+    const si = Array.from(catDiv.querySelectorAll(".editor-skill-input")).indexOf(inp);
+    if (editorSkills[ci]) editorSkills[ci].skills[si] = inp.value.trim() || editorSkills[ci].skills[si];
+  });
+
+  // Filter empties
+  const cleaned = editorSkills
+    .map(cat => ({ cat: cat.cat.trim(), skills: cat.skills.filter(s => s.trim()) }))
+    .filter(cat => cat.cat && cat.skills.length > 0);
+
+  if (cleaned.length === 0) { alert("Please add at least one category with skills."); return; }
+
+  const btn = document.getElementById("save-skills-btn");
+  const statusEl = document.getElementById("save-status");
+  btn.disabled = true; statusEl.textContent = "Saving…";
+
+  try {
+    // Save to Google Sheet
+    await api("saveSkills", { skills: JSON.stringify(cleaned) });
+    // Update live state
+    SKILLS = cleaned;
+    TOTAL = SKILLS.reduce((a,c) => a + c.skills.length, 0);
+    localStorage.setItem(SKILLS_CACHE_KEY, JSON.stringify(SKILLS));
+    statusEl.textContent = "✓ Saved — " + TOTAL + " skills across " + SKILLS.length + " categories";
+    // Re-render student view if it was open
+    if (currentStudent) renderStudentSkills();
+    setTimeout(() => { statusEl.textContent = ""; }, 4000);
+  } catch(e) {
+    // Save locally even if Sheet fails
+    SKILLS = cleaned;
+    TOTAL = SKILLS.reduce((a,c) => a + c.skills.length, 0);
+    localStorage.setItem(SKILLS_CACHE_KEY, JSON.stringify(SKILLS));
+    statusEl.textContent = "Saved locally (Sheet sync failed: " + e.message + ")";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadSkillsFromSheet() {
+  try {
+    const data = await api("getSkills");
+    if (data.skills && data.skills.length > 0) {
+      SKILLS = data.skills;
+      TOTAL = SKILLS.reduce((a,c) => a + c.skills.length, 0);
+      localStorage.setItem(SKILLS_CACHE_KEY, JSON.stringify(SKILLS));
+    }
+  } catch(e) {
+    // Use cached/default — silent fail
+  }
+}
+
+// ── Helpers ──────────────────────────────────────────────
+function showErr(id, msg) { const el=document.getElementById(id); el.textContent=msg; el.style.display="block"; }
+function hideErr(id) { document.getElementById(id).style.display="none"; }
+
+// Init — URL is hardcoded, no setup banner needed
+// localStorage override still works if URL changes in future
+</script>
+</body>
+</html>
