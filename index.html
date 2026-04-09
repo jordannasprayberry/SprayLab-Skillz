@@ -346,7 +346,7 @@ function renderStudentSkills() {
         ? '<span class="badge b-sc">Awaiting sign-off</span>'
         : '<span class="badge b-ok">Confirmed</span>';
       const btn = s === "not-started"
-        ? `<button class="cert-btn" onclick="selfCert(${JSON.stringify(skill)})">Mark ready</button>` : "";
+        ? `<button class="cert-btn" data-skill="${skill.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}" onclick="selfCert(this.dataset.skill)">Mark ready</button>` : "";
       return `<div class="skill-row"><span class="skill-name">${skill}</span>${badge}${btn}</div>`;
     }).join("");
     confirmed += catConf;
@@ -454,10 +454,12 @@ function makeStudentCard(s) {
   const pendingRows = pending.length > 0
     ? `<div class="sc-section-label">Awaiting sign-off</div>` +
       pending.map(([skill]) =>
-        `<div class="inst-skill-row">
+        `<div class="inst-skill-row"
+          data-key="${s.key.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}"
+          data-skill="${skill.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}">
           <span class="inst-skill-name">${skill}</span>
-          <button class="confirm-btn" onclick="confirmSkill(${JSON.stringify(s.key)},${JSON.stringify(skill)})">Confirm</button>
-          <button class="undo-btn"    onclick="undoSkill(${JSON.stringify(s.key)},${JSON.stringify(skill)})">Undo</button>
+          <button class="confirm-btn" onclick="confirmSkill(this.closest('.inst-skill-row').dataset.key, this.closest('.inst-skill-row').dataset.skill)">Confirm</button>
+          <button class="undo-btn"    onclick="undoSkill(this.closest('.inst-skill-row').dataset.key, this.closest('.inst-skill-row').dataset.skill)">Undo</button>
         </div>`).join("")
     : "";
 
@@ -473,7 +475,7 @@ function makeStudentCard(s) {
         </div>
       </div>
       ${pending.length > 0 ? `<span class="pending-tag">${pending.length} pending</span>` : ""}
-      <button class="arch-btn" onclick="event.stopPropagation();toggleArchive(${JSON.stringify(s.key)})">${s.archived?"Restore":"Archive"}</button>
+      <button class="arch-btn" data-key="${s.key.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}" onclick="event.stopPropagation();toggleArchive(this.dataset.key)">${s.archived?"Restore":"Archive"}</button>
     </div>
     <div class="sc-body ${pending.length>0?'open':''}">${pendingRows}</div>`;
 
@@ -544,7 +546,7 @@ function renderEditor() {
         <input class="editor-skill-input" value="${skill.replace(/"/g,'&quot;')}"
                oninput="editorSkills[${ci}].skills[${si}]=this.value"
                onkeydown="if(event.key==='Enter'){event.preventDefault();focusAddSkill(${ci})}" />
-        <button class="icon-btn danger" title="Remove skill" onclick="removeSkill(${ci},${si})">✕</button>
+        <button class="icon-btn danger" title="Remove skill" data-ci="${ci}" data-si="${si}" onclick="removeSkill(+this.dataset.ci,+this.dataset.si)">✕</button>
       </div>`).join("");
 
     catDiv.innerHTML = `
